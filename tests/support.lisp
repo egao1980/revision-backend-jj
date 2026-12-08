@@ -65,10 +65,8 @@
   "Base unix time of every fixture (2023-11-14T22:13:20Z).")
 
 (defun rfc3339 (unix)
-  "UNIX seconds → \"YYYY-MM-DDTHH:MM:SS+00:00\" (what JJ_TIMESTAMP takes)."
-  (multiple-value-bind (s mi h d mo y)
-      (decode-universal-time (+ unix (encode-universal-time 0 0 0 1 1 1970 0)) 0)
-    (format nil "~4,'0d-~2,'0d-~2,'0dT~2,'0d:~2,'0d:~2,'0d+00:00" y mo d h mi s)))
+  "UNIX seconds → RFC 3339 UTC (what JJ_TIMESTAMP takes)."
+  (datetime-protocol:print-rfc3339 (datetime-protocol:make-instant unix)))
 
 (defun time-env (at &key (op-at at))
   "Environment fixing commit timestamps to AT and operation time to OP-AT."
