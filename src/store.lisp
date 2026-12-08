@@ -854,31 +854,8 @@ still first (ties: topo order)."
 
 (defun %utf8-decode-strict (bytes)
   "String from the octets BYTES, or NIL when they are not well-formed UTF-8."
-  (let* ((n (length bytes))
-         (out (make-string n))
-         (i 0)
-         (j 0))
-    (loop
-      (when (>= i n) (return (subseq out 0 j)))
-      (let ((b0 (aref bytes i)) len cp min)
-        (cond ((< b0 #x80) (setf len 1 cp b0 min 0))
-              ((<= #xC2 b0 #xDF) (setf len 2 cp (logand b0 #x1F) min #x80))
-              ((<= #xE0 b0 #xEF) (setf len 3 cp (logand b0 #x0F) min #x800))
-              ((<= #xF0 b0 #xF4) (setf len 4 cp (logand b0 #x07) min #x10000))
-              (t (return nil)))
-        (when (> (+ i len) n) (return nil))
-        (loop for k from 1 below len
-              for b = (aref bytes (+ i k))
-              do (if (= (logand b #xC0) #x80)
-                     (setf cp (logior (ash cp 6) (logand b #x3F)))
-                     (return-from %utf8-decode-strict nil)))
-        (when (or (< cp min) (<= #xD800 cp #xDFFF) (> cp #x10FFFF))
-          (return nil))
-        (let ((ch (code-char cp)))
-          (unless ch (return nil))
-          (setf (char out j) ch))
-        (incf i len)
-        (incf j)))))
+  (handler-case (encoding-protocol:decode-utf-8-strict bytes)
+    (encoding-protocol:encoding-error () nil)))
 
 (defun %content-node (octets mode)
   "File node for OCTETS: :BINARY when a NUL is in the first 8000 bytes or
@@ -1220,11 +1197,8 @@ NIL). Signals what RESOLVE-REVISION signals."
 ;;; ------------------------------------------------------------------
 
 (defun %rfc3339 (instant)
-  (multiple-value-bind (s mi h d mo y)
-      (decode-universal-time (+ (dt:instant-seconds instant)
-                                (encode-universal-time 0 0 0 1 1 1970 0))
-                             0)
-    (format nil "~4,'0d-~2,'0d-~2,'0dT~2,'0d:~2,'0d:~2,'0d+00:00" y mo d h mi s)))
+  "INSTANT as RFC 3339 UTC, whole seconds."
+  (dt:print-rfc3339 (dt:make-instant (dt:instant-seconds instant))))
 
 (defun %state-files (tree &optional prefix)
   "→ list of (path . node) of every file in the tree value TREE."
