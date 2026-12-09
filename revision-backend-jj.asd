@@ -1,7 +1,7 @@
 (defsystem "revision-backend-jj"
   :version "0.3.2"
   :description "revision-protocol backend over the jj (Jujutsu) CLI: changes as revisions (change ids, commit id in provenance), bookmarks and tags as refs with CAS emulated through the operation log, recorded-time as-of via --at-op, graph walks via revsets, state diffs via jj diff --git and diff-protocol, working-copy drift and capture of @, a read-only cl-stack-pathlib filesystem per revision"
-  :author "egao1980"
+  :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ((:version "revision-protocol" "0.4.0")
                (:version "diff-protocol" "0.2.1")
