@@ -206,19 +206,28 @@
   (dolist (parse +parsers+)
     (ok (signals (funcall parse input) 'rev:revision-error))))
 
-(defun fuzz-string (state)
+(defun seeded-random (seed)
+  "A function of LIMIT giving a pseudo-random integer below LIMIT, the same
+sequence for the same SEED on every Lisp (64-bit LCG, Knuth's MMIX constants;
+the high bits are used). CL:RANDOM has no portable seeded state."
+  (let ((x (ldb (byte 64 0) seed)))
+    (lambda (limit)
+      (setf x (ldb (byte 64 0) (+ (* x 6364136223846793005) 1442695040888963407)))
+      (mod (ash x -33) limit))))
+
+(defun fuzz-string (next)
   (let ((alphabet "{}[]\":,\\ntrue01falsenull ab\"{\"path\":")
-        (n (random 80 state)))
+        (n (funcall next 80)))
     (with-output-to-string (s)
       (dotimes (i n)
-        (if (zerop (random 12 state))
+        (if (zerop (funcall next 12))
             (write-char #\Newline s)
-            (write-char (char alphabet (random (length alphabet) state)) s))))))
+            (write-char (char alphabet (funcall next (length alphabet))) s))))))
 
 (deftest-parametrize parsers-never-signal-other-conditions
     ((seed) :ids ("seed-1" "seed-2" "seed-3" "seed-4" "seed-5")
      (1) (2) (3) (4) (5))
-  (let ((state (sb-ext:seed-random-state seed))
+  (let ((state (seeded-random seed))
         (bad '()))
     (dotimes (i 200)
       (let ((input (fuzz-string state)))
