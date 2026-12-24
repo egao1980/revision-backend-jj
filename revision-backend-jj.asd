@@ -26,7 +26,7 @@
 
 (defsystem "revision-backend-jj/tests"
   :depends-on ("revision-backend-jj" "revision-protocol" "diff-protocol"
-               "datetime-protocol" "cl-stack-pathlib" "bordeaux-threads" "babel" "rove")
+               "datetime-protocol" "cl-stack-pathlib" "bordeaux-threads" "babel" (:version "rove" "0.15.1") (:version "rove-fixtures" "0.1.2"))
   :pathname "tests"
   :serial t
   :components ((:file "package")
